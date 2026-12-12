@@ -43,6 +43,10 @@ catalog:
       target: https://github.com/pioneershahid/platform-backstage/blob/main/templates/node-service/template.yaml
       rules:
         - allow: [Template]
+    - type: url
+      target: https://github.com/pioneershahid/platform-backstage/blob/main/templates/golden-path-service/template.yaml
+      rules:
+        - allow: [Template]
 kubernetes:
   serviceLocatorMethod:
     type: multiTenant

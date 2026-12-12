@@ -2,12 +2,11 @@ nameOverride: ""
 replicaCount: 1
 
 image:
-  repository: ghcr.io/${{ values.projectSlug | lower }}
-  tag: latest            # CI rewrites this line on every merge to main
+  repository: ghcr.io/pioneershahid/${{ values.name }}
+  tag: latest
   pullPolicy: IfNotPresent
 
-# Needed when the ghcr package is private, e.g. [{name: ghcr-pull}]
-imagePullSecrets: []
+imagePullSecrets: ${{ ([{ name: values.imagePullSecret }] if values.imagePullSecret else []) | dump }}
 
 service:
   port: 3000
@@ -16,39 +15,13 @@ ingress:
   enabled: true
   className: traefik
   host: ${{ values.name }}.${{ values.baseDomain }}
-  annotations:
-    # Authelia forward-auth middleware as <namespace>-<name>@kubernetescrd. Remove to make the service public.
-    traefik.ingress.kubernetes.io/router.middlewares: authelia-forwardauth@kubernetescrd
+  annotations: {}
 
-# Set to "true" by the preview ApplicationSet. Previews always run against Floci.
 preview: false
 
-# Which Crossplane composition set serves the claims: floci | aws
-cloud: ${{ values.cloud }}
-
 platform:
-  # CHANGE to the API group/version and claim kinds of your XRDs (claimNames).
-  apiVersion: platform.example.org/v1alpha1
-  kinds:
-    database: Database
-    bucket: Bucket
-    queue: Queue
   owner: ${{ values.owner | parseEntityRef | pick('name') | dump }}
 
-# Each claim gets `compositionSelector.matchLabels.provider: <cloud>` and a connection
-# secret named <service>-<resource>-conn, injected into the pod with DB_ / BUCKET_ / QUEUE_ prefixes.
-# Put XRD-specific fields (size, engine, retention, ...) under `spec`.
-resources:
-  database:
-    enabled: ${{ values.database }}
-    spec: {}
-  bucket:
-    enabled: ${{ values.bucket }}
-    spec: {}
-  queue:
-    enabled: ${{ values.queue }}
-    spec: {}
-
 monitoring:
-  dashboard: true   # ConfigMap labelled grafana_dashboard=1 (Grafana sidecar / provisioning)
-  alerts: false     # PrometheusRule; set true only when the Prometheus Operator CRDs exist
+  dashboard: true
+  alerts: false

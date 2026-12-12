@@ -5,6 +5,7 @@ const app = express();
 const port = process.env.PORT || 3000;
 
 client.collectDefaultMetrics();
+
 const httpDuration = new client.Histogram({
   name: 'http_request_duration_seconds',
   help: 'HTTP request duration in seconds',
@@ -25,23 +26,9 @@ app.use((req, res, next) => {
 });
 
 app.get('/healthz', (_req, res) => res.json({ status: 'ok' }));
-
 app.get('/metrics', async (_req, res) => {
   res.set('Content-Type', client.register.contentType);
   res.end(await client.register.metrics());
 });
-
-// Shows which platform resources were injected (names only, never values).
-app.get('/', (_req, res) => {
-  const prefixes = ['DB_', 'BUCKET_', 'QUEUE_'];
-  const injected = prefixes.filter(p =>
-    Object.keys(process.env).some(k => k.startsWith(p)),
-  );
-  res.json({
-    service: '${{ values.name }}',
-    cloud: process.env.CLOUD,
-    injectedResources: injected.map(p => p.replace(/_$/, '').toLowerCase()),
-  });
-});
-
-app.listen(port, () => console.log(`${{ values.name }} listening on ${port}`));
+app.get('/', (_req, res) => res.json({ service: '${{ values.name }}' }));
+app.listen(port, () => console.log('${{ values.name }} listening on port ' + port));

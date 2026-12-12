@@ -3,12 +3,11 @@ kind: Template
 metadata:
   name: golden-path-service
   title: Golden Path Service
-  description: Node/Express service with CI, a Helm chart, Crossplane claims (database, bucket, queue), Traefik + Authelia ingress, a Grafana dashboard and PR preview environments.
+  description: Create a Node service, register it for Argo CD deployment, and request optional Floci resources.
   tags: [recommended, nodejs, gitops, crossplane]
 spec:
   owner: group:default/platform-team
   type: service
-
   parameters:
     - title: Service
       required: [name, owner]
@@ -16,9 +15,8 @@ spec:
         name:
           title: Name
           type: string
-          description: Lowercase letters, digits and dashes (becomes repo, namespace and hostname).
           pattern: '^[a-z][a-z0-9-]{1,28}[a-z0-9]$'
-          ui:autofocus: true
+          description: The repository name under the pioneershahid GitHub account.
         description:
           title: Description
           type: string
@@ -30,100 +28,97 @@ spec:
           ui:options:
             catalogFilter:
               kind: [Group, User]
-
-    - title: Platform choices
-      properties:
         target:
           title: Compute target
           type: string
           enum: [k3s-local, eks]
-          enumNames: [k3s (Proxmox lab), EKS (showcase)]
+          enumNames: [K3s lab, EKS (requires an Argo CD cluster named eks)]
           default: k3s-local
-        cloud:
-          title: Cloud backend for platform resources
-          type: string
-          description: Which Crossplane composition set serves the claims.
-          enum: [floci, aws]
-          enumNames: [Floci (local emulator), Real AWS]
-          default: floci
         baseDomain:
           title: Base domain
           type: string
           pattern: '^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$'
-          default: lab.example.com    # CHANGE to your domain
-
-    - title: Platform resources (Crossplane claims)
+          default: platform.home.arpa
+        imagePullSecret:
+          title: Image pull Secret
+          type: string
+          description: Optional name of a registry Secret provisioned in the service and preview namespaces for private GHCR images.
+          pattern: '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+    - title: Optional lab resources
       properties:
         database:
-          title: Database (XDatabase)
+          title: Floci DynamoDB table
           type: boolean
           default: true
         bucket:
-          title: Bucket (XBucket)
+          title: Floci S3 bucket
           type: boolean
           default: false
         queue:
-          title: Queue (XQueue)
+          title: Floci SQS queue
           type: boolean
           default: false
-
-    - title: Repository
-      required: [repoUrl]
-      properties:
-        repoUrl:
-          title: Repository location
-          type: string
-          ui:field: RepoUrlPicker
-          ui:options:
-            allowedHosts: [github.com]
-
   steps:
-    - id: fetch
-      name: Generate service from skeleton
+    - id: service
+      name: Generate the service
       action: fetch:template
       input:
         url: ./skeleton
+        targetPath: service
         values:
           name: ${{ parameters.name }}
           description: ${{ parameters.description }}
           owner: ${{ parameters.owner }}
-          target: ${{ parameters.target }}
-          cloud: ${{ parameters.cloud }}
           baseDomain: ${{ parameters.baseDomain }}
-          database: ${{ parameters.database }}
-          bucket: ${{ parameters.bucket }}
-          queue: ${{ parameters.queue }}
-          projectSlug: ${{ parameters.repoUrl | projectSlug }}
-
+          imagePullSecret: ${{ parameters.imagePullSecret or '' }}
     - id: publish
-      name: Create repository
+      name: Create the service repository
       action: publish:github
       input:
-        repoUrl: ${{ parameters.repoUrl }}
+        repoUrl: github.com?owner=pioneershahid&repo=${{ parameters.name }}
+        sourcePath: service
         description: ${{ parameters.description }}
         defaultBranch: main
         repoVisibility: private
-        # The ArgoCD ApplicationSets discover services through these topics.
         topics:
           - idp-service
           - idp-target-${{ parameters.target }}
-
+    - id: gitops
+      name: Generate service registration and Floci requests
+      action: fetch:template
+      input:
+        url: ./gitops
+        targetPath: gitops
+        values:
+          name: ${{ parameters.name }}
+          owner: ${{ parameters.owner }}
+          target: ${{ parameters.target }}
+          database: ${{ parameters.database }}
+          bucket: ${{ parameters.bucket }}
+          queue: ${{ parameters.queue }}
+    - id: register-gitops
+      name: Open a GitOps pull request
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
+        targetBranchName: main
+        branchName: backstage/idp-${{ parameters.name }}
+        title: Register Golden Path service ${{ parameters.name }}
+        description: Registers the service with Argo CD and declares the selected lab resources.
+        sourcePath: gitops
+        targetPath: gitops/idp
     - id: register
-      name: Register in catalog
+      name: Register in Backstage catalog
       action: catalog:register
       input:
         repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
         catalogInfoPath: /catalog-info.yaml
-
   output:
     links:
-      - title: Repository
+      - title: Service repository
         url: ${{ steps.publish.output.remoteUrl }}
+      - title: GitOps pull request
+        url: ${{ steps['register-gitops'].output.remoteUrl }}
       - title: Open in catalog
         icon: catalog
         entityRef: ${{ steps.register.output.entityRef }}
-    text:
-      - title: What happens next
-        content: |
-          ArgoCD picks the repository up automatically (topic `idp-target-${{ parameters.target }}`).
-          Open a pull request and add the label `preview` to get a live preview environment.

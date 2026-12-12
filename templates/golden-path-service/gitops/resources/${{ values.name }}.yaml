@@ -1,0 +1,48 @@
+{% if values.database %}
+---
+apiVersion: platform.io/v1alpha1
+kind: XDatabase
+metadata:
+  name: ${{ values.name }}-database
+  labels:
+    idp.io/managed: "true"
+  annotations:
+    terasky.backstage.io/owner: ${{ values.owner | dump }}
+spec:
+  name: ${{ values.name }}-database
+  crossplane:
+    compositionRef:
+      name: xdatabase-floci
+{% endif %}
+{% if values.bucket %}
+---
+apiVersion: platform.io/v1alpha1
+kind: XBucket
+metadata:
+  name: ${{ values.name }}-bucket
+  labels:
+    idp.io/managed: "true"
+  annotations:
+    terasky.backstage.io/owner: ${{ values.owner | dump }}
+spec:
+  name: ${{ values.name }}-bucket
+  crossplane:
+    compositionRef:
+      name: xbucket-floci
+{% endif %}
+{% if values.queue %}
+---
+apiVersion: platform.io/v1alpha1
+kind: XQueue
+metadata:
+  name: ${{ values.name }}-queue
+  labels:
+    idp.io/managed: "true"
+  annotations:
+    terasky.backstage.io/owner: ${{ values.owner | dump }}
+spec:
+  name: ${{ values.name }}-queue
+  crossplane:
+    compositionRef:
+      name: xqueue-floci
+{% endif %}

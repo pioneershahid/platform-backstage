@@ -18,6 +18,12 @@ spec:
         prometheus.io/port: {{ .Values.service.port | quote }}
         prometheus.io/path: /metrics
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        seccompProfile:
+          type: RuntimeDefault
       {{- with .Values.imagePullSecrets }}
       imagePullSecrets:
         {{- toYaml . | nindent 8 }}
@@ -26,34 +32,17 @@ spec:
         - name: app
           image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            readOnlyRootFilesystem: true
           ports:
             - name: http
               containerPort: {{ .Values.service.port }}
           env:
             - name: PORT
               value: {{ .Values.service.port | quote }}
-            - name: CLOUD
-              value: {{ .Values.cloud | quote }}
-          # Connection secrets are published by the Crossplane compositions. The pod stays in
-          # CreateContainerConfigError until the claim is ready, then starts by itself.
-          {{- if or .Values.resources.database.enabled .Values.resources.bucket.enabled .Values.resources.queue.enabled }}
-          envFrom:
-            {{- if .Values.resources.database.enabled }}
-            - prefix: DB_
-              secretRef:
-                name: {{ include "svc.fullname" . }}-database-conn
-            {{- end }}
-            {{- if .Values.resources.bucket.enabled }}
-            - prefix: BUCKET_
-              secretRef:
-                name: {{ include "svc.fullname" . }}-bucket-conn
-            {{- end }}
-            {{- if .Values.resources.queue.enabled }}
-            - prefix: QUEUE_
-              secretRef:
-                name: {{ include "svc.fullname" . }}-queue-conn
-            {{- end }}
-          {{- end }}
           readinessProbe:
             httpGet:
               path: /healthz
@@ -66,6 +55,7 @@ spec:
           resources:
             requests:
               cpu: 50m
-              memory: 64Mi
+              memory: 32Mi
             limits:
-              memory: 256Mi
+              cpu: 250m
+              memory: 128Mi
