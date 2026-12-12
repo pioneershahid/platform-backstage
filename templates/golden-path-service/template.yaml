@@ -1,0 +1,129 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: golden-path-service
+  title: Golden Path Service
+  description: Node/Express service with CI, a Helm chart, Crossplane claims (database, bucket, queue), Traefik + Authelia ingress, a Grafana dashboard and PR preview environments.
+  tags: [recommended, nodejs, gitops, crossplane]
+spec:
+  owner: group:default/platform-team
+  type: service
+
+  parameters:
+    - title: Service
+      required: [name, owner]
+      properties:
+        name:
+          title: Name
+          type: string
+          description: Lowercase letters, digits and dashes (becomes repo, namespace and hostname).
+          pattern: '^[a-z][a-z0-9-]{1,28}[a-z0-9]$'
+          ui:autofocus: true
+        description:
+          title: Description
+          type: string
+          default: A service created from the golden path
+        owner:
+          title: Owner
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: [Group, User]
+
+    - title: Platform choices
+      properties:
+        target:
+          title: Compute target
+          type: string
+          enum: [k3s-local, eks]
+          enumNames: [k3s (Proxmox lab), EKS (showcase)]
+          default: k3s-local
+        cloud:
+          title: Cloud backend for platform resources
+          type: string
+          description: Which Crossplane composition set serves the claims.
+          enum: [floci, aws]
+          enumNames: [Floci (local emulator), Real AWS]
+          default: floci
+        baseDomain:
+          title: Base domain
+          type: string
+          pattern: '^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$'
+          default: lab.example.com    # CHANGE to your domain
+
+    - title: Platform resources (Crossplane claims)
+      properties:
+        database:
+          title: Database (XDatabase)
+          type: boolean
+          default: true
+        bucket:
+          title: Bucket (XBucket)
+          type: boolean
+          default: false
+        queue:
+          title: Queue (XQueue)
+          type: boolean
+          default: false
+
+    - title: Repository
+      required: [repoUrl]
+      properties:
+        repoUrl:
+          title: Repository location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts: [github.com]
+
+  steps:
+    - id: fetch
+      name: Generate service from skeleton
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          target: ${{ parameters.target }}
+          cloud: ${{ parameters.cloud }}
+          baseDomain: ${{ parameters.baseDomain }}
+          database: ${{ parameters.database }}
+          bucket: ${{ parameters.bucket }}
+          queue: ${{ parameters.queue }}
+          projectSlug: ${{ parameters.repoUrl | projectSlug }}
+
+    - id: publish
+      name: Create repository
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        description: ${{ parameters.description }}
+        defaultBranch: main
+        repoVisibility: private
+        # The ArgoCD ApplicationSets discover services through these topics.
+        topics:
+          - idp-service
+          - idp-target-${{ parameters.target }}
+
+    - id: register
+      name: Register in catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+
+  output:
+    links:
+      - title: Repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Open in catalog
+        icon: catalog
+        entityRef: ${{ steps.register.output.entityRef }}
+    text:
+      - title: What happens next
+        content: |
+          ArgoCD picks the repository up automatically (topic `idp-target-${{ parameters.target }}`).
+          Open a pull request and add the label `preview` to get a live preview environment.

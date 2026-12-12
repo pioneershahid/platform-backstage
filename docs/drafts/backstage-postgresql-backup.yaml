@@ -1,0 +1,82 @@
+# Suspended CronJob draft for PostgreSQL maintainers. Changes affect the proposed schedule, target and backup execution.
+# Review draft. This file is outside the Argo CD source paths.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: backstage-postgresql-backup
+  namespace: backstage
+spec:
+  schedule: "15 2 * * *"
+  timeZone: Etc/UTC
+  suspend: true
+  concurrencyPolicy: Forbid
+  startingDeadlineSeconds: 1800
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      activeDeadlineSeconds: 1800
+      template:
+        spec:
+          automountServiceAccountToken: false
+          restartPolicy: Never
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65532
+            runAsGroup: 65532
+            fsGroup: 65532
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: pg-dump
+              image: postgres:15
+              securityContext:
+                allowPrivilegeEscalation: false
+                capabilities:
+                  drop: [ALL]
+              env:
+                - name: PGHOST
+                  value: backstage-postgresql.backstage.svc
+                - name: PGDATABASE
+                  value: backstage
+                - name: PGUSER
+                  value: backstage
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: backstage-postgresql
+                      key: user-password
+              command:
+                - /bin/sh
+                - -ec
+                - |
+                  umask 077
+                  stamp=$(date -u +%Y%m%dT%H%M%SZ)
+                  staging=$(mktemp -d "/backups/.partial.${stamp}.XXXXXX")
+                  trap 'rm -f -- "$staging"/*.dump "$staging/SHA256SUMS"; rmdir -- "$staging"' EXIT
+                  databases=$(psql -v ON_ERROR_STOP=1 -Atc "SELECT datname FROM pg_database WHERE datdba=(SELECT oid FROM pg_roles WHERE rolname=current_user) AND datallowconn AND NOT datistemplate ORDER BY datname;")
+                  printf '%s\n' "$databases" | grep -Fxq backstage
+                  printf '%s\n' "$databases" | while IFS= read -r database; do
+                    printf '%s\n' "$database" | grep -Eq '^backstage(_plugin_[a-z0-9_-]+)?$'
+                    pg_dump --dbname="$database" --format=custom --file="$staging/$database.dump"
+                    test -s "$staging/$database.dump"
+                    pg_restore --list "$staging/$database.dump" >/dev/null
+                  done
+                  (cd "$staging" && sha256sum -- *.dump > SHA256SUMS)
+                  mv -T -- "$staging" "/backups/backstage-$stamp"
+                  trap - EXIT
+              volumeMounts:
+                - name: archive
+                  mountPath: /backups
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+          volumes:
+            - name: archive
+              persistentVolumeClaim:
+                claimName: backstage-backup-off-node

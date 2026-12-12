@@ -1,0 +1,81 @@
+{% raw %}
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ${{ github.event_name == 'pull_request' && 'ubuntu-latest' || 'self-hosted' }}
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Compute image name and tag
+        env:
+          SOURCE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}:$SOURCE_SHA" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+
+      - name: Check the service health endpoint
+        run: |
+          container=$(docker run --detach --rm -p 127.0.0.1::3000 "$IMAGE")
+          trap 'docker rm --force "$container" >/dev/null 2>&1 || true' EXIT
+          address=$(docker port "$container" 3000/tcp)
+          curl --fail --silent --show-error --retry 10 --retry-connrefused --max-time 3 "http://$address/healthz"
+
+      - uses: docker/login-action@v3
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish the tested image to GHCR
+        if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+        run: docker push "$IMAGE"
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Bump image tag in chart values
+        run: |
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]]; then
+            echo 'A newer revision is available.'
+            exit 0
+          fi
+          values=deploy/chart/values.yaml
+          sed -i "s|^  tag: .*|  tag: $GITHUB_SHA|" "$values"
+          grep -Fxq "  tag: $GITHUB_SHA" "$values"
+          if git diff --quiet -- "$values"; then exit 0; fi
+          git config user.name  "idp-bot"
+          git config user.email "idp-bot@users.noreply.github.com"
+          git add -- "$values"
+          git commit -m "chore: deploy $GITHUB_SHA [skip ci]"
+          git push origin HEAD:refs/heads/main
+{% endraw %}

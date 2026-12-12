@@ -1,0 +1,71 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "svc.fullname" . }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "svc.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "svc.labels" . | nindent 8 }}
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: {{ .Values.service.port | quote }}
+        prometheus.io/path: /metrics
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      containers:
+        - name: app
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - name: http
+              containerPort: {{ .Values.service.port }}
+          env:
+            - name: PORT
+              value: {{ .Values.service.port | quote }}
+            - name: CLOUD
+              value: {{ .Values.cloud | quote }}
+          # Connection secrets are published by the Crossplane compositions. The pod stays in
+          # CreateContainerConfigError until the claim is ready, then starts by itself.
+          {{- if or .Values.resources.database.enabled .Values.resources.bucket.enabled .Values.resources.queue.enabled }}
+          envFrom:
+            {{- if .Values.resources.database.enabled }}
+            - prefix: DB_
+              secretRef:
+                name: {{ include "svc.fullname" . }}-database-conn
+            {{- end }}
+            {{- if .Values.resources.bucket.enabled }}
+            - prefix: BUCKET_
+              secretRef:
+                name: {{ include "svc.fullname" . }}-bucket-conn
+            {{- end }}
+            {{- if .Values.resources.queue.enabled }}
+            - prefix: QUEUE_
+              secretRef:
+                name: {{ include "svc.fullname" . }}-queue-conn
+            {{- end }}
+          {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            initialDelaySeconds: 10
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              memory: 256Mi

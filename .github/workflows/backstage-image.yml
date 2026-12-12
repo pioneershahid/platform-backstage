@@ -1,0 +1,104 @@
+# Image build for GitHub Actions. Changes affect Backstage validation, tags and GHCR publishing.
+name: Build and publish Backstage
+
+on:
+  pull_request:
+    branches: [main]
+    paths: &backstage_paths
+      - 'app-config*.yaml'
+      - 'backstage.json'
+      - 'package.json'
+      - 'yarn.lock'
+      - 'tsconfig.json'
+      - '.dockerignore'
+      - '.yarnrc.yml'
+      - 'packages/**'
+      - 'plugins/**'
+      - 'templates/**'
+      - 'catalog/**'
+      - 'examples/**'
+      - 'catalog-info.yaml'
+      - '.github/workflows/backstage-image.yml'
+  push:
+    branches: [main]
+    paths: *backstage_paths
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      digest:
+        description: Digest of the Backstage image published to GHCR
+        value: ${{ jobs.build.outputs.digest }}
+
+permissions:
+  contents: read
+
+env:
+  IMAGE: ghcr.io/pioneershahid/platform-backstage-app
+
+concurrency:
+  group: backstage-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      digest: ${{ steps.image.outputs.digest }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.15.0
+
+      - name: Enable Corepack
+        run: corepack enable
+
+      - name: Install dependencies
+        run: yarn install --immutable
+
+      - name: Type-check
+        run: yarn tsc
+
+      - name: Build backend bundle
+        run: yarn build:backend
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish image
+        id: image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: packages/backend/Dockerfile
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:latest
+
+      - name: Report image digest for GitOps
+        if: github.ref == 'refs/heads/main'
+        env:
+          DIGEST: ${{ steps.image.outputs.digest }}
+        run: |
+          {
+            echo "## Backstage image"
+            echo
+            echo "\`${IMAGE}@${DIGEST}\`"
+            echo
+            echo "Tag: \`sha-${GITHUB_SHA}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,29 @@
+# Merge these settings after installing the Proxmox modules. Append the two
+# template locations to the existing catalog.locations list.
+
+proxmox:
+  baseUrl: ${PROXMOX_URL}
+  tokenId: ${PROXMOX_TOKEN_ID}             # user@realm!tokenname
+  tokenSecret: ${PROXMOX_TOKEN_SECRET}
+  insecure: false
+  defaultNode: pve
+  defaultOwner: group:default/platform-team
+  defaultLxcTemplate: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+  stateDir: /var/lib/backstage/proxmox   # OpenTofu state per guest; persist this volume!
+  tofuBinary: tofu
+
+integrations:
+  github:
+    - host: github.com
+      token: ${GITHUB_TOKEN}             # needs repo + (for private ghcr images) read:packages
+
+catalog:
+  locations:
+    - type: file
+      target: ../../templates/golden-path-service/template.yaml
+      rules:
+        - allow: [Template]
+    - type: file
+      target: ../../templates/proxmox-lxc/template.yaml
+      rules:
+        - allow: [Template]

@@ -1,0 +1,55 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description | dump }}
+  annotations:
+    github.com/project-slug: ${{ values.projectSlug }}
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/kubernetes-namespace: ${{ values.name }}
+    argocd/app-name: ${{ values.name }}
+    grafana/tag-selector: idp,${{ values.name }}
+  tags:
+    - nodejs
+    - idp
+  links:
+    - url: https://${{ values.name }}.${{ values.baseDomain }}
+      title: Service URL
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}
+  dependsOn: [{% if values.database %}"resource:default/${{ values.name }}-database", {% endif %}{% if values.bucket %}"resource:default/${{ values.name }}-bucket", {% endif %}{% if values.queue %}"resource:default/${{ values.name }}-queue", {% endif %}]
+{% if values.database %}
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.name }}-database
+  description: Crossplane Database claim served by ${{ values.cloud }}
+spec:
+  type: database
+  owner: ${{ values.owner }}
+{% endif %}
+{% if values.bucket %}
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.name }}-bucket
+  description: Crossplane Bucket claim served by ${{ values.cloud }}
+spec:
+  type: object-storage
+  owner: ${{ values.owner }}
+{% endif %}
+{% if values.queue %}
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: ${{ values.name }}-queue
+  description: Crossplane Queue claim served by ${{ values.cloud }}
+spec:
+  type: queue
+  owner: ${{ values.owner }}
+{% endif %}

@@ -1,0 +1,32 @@
+{{- if .Values.monitoring.alerts }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "svc.fullname" . }}
+  labels:
+    {{- include "svc.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: {{ include "svc.fullname" . }}.rules
+      rules:
+        - alert: HighErrorRate
+          expr: |
+            sum(rate(http_request_duration_seconds_count{app="{{ include "svc.fullname" . }}",status=~"5.."}[5m]))
+              /
+            sum(rate(http_request_duration_seconds_count{app="{{ include "svc.fullname" . }}"}[5m])) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+            service: {{ include "svc.fullname" . }}
+          annotations:
+            summary: More than 5 percent of requests are failing with 5xx
+        - alert: HighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{app="{{ include "svc.fullname" . }}"}[5m])) by (le)) > 1
+          for: 10m
+          labels:
+            severity: warning
+            service: {{ include "svc.fullname" . }}
+          annotations:
+            summary: p95 latency has been above 1s for 10 minutes
+{{- end }}

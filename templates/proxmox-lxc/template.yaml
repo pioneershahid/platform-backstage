@@ -1,0 +1,84 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: proxmox-guest
+  title: Proxmox dev box (LXC or VM)
+  description: Provisions an LXC container or a cloned VM on Proxmox with OpenTofu. It shows up in the catalog as a Resource within a couple of minutes.
+  tags: [proxmox, infrastructure]
+spec:
+  owner: group:default/platform-team
+  type: resource
+
+  parameters:
+    - title: Guest
+      required: [name, owner, kind]
+      properties:
+        name:
+          title: Name
+          type: string
+          pattern: '^[a-z][a-z0-9-]{1,62}$'
+          ui:autofocus: true
+        owner:
+          title: Owner
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: [Group, User]
+        kind:
+          title: Type
+          type: string
+          enum: [lxc, vm]
+          enumNames: [LXC container, VM (clone of a template)]
+          default: lxc
+    - title: Sizing
+      properties:
+        node:
+          title: Proxmox node
+          type: string
+        cores:
+          title: vCPU cores
+          type: integer
+          minimum: 1
+          maximum: 32
+          default: 2
+        memoryMb:
+          title: Memory (MB)
+          type: integer
+          minimum: 256
+          default: 2048
+        diskGb:
+          title: Disk (GB, LXC only)
+          type: integer
+          minimum: 2
+          default: 8
+        cloneVmId:
+          title: Template VMID to clone (VM only)
+          type: integer
+          minimum: 100
+        sshPublicKey:
+          title: SSH public key
+          type: string
+          ui:widget: textarea
+
+  steps:
+    - id: provision
+      name: Provision on Proxmox
+      action: proxmox:vm:provision
+      input:
+        kind: ${{ parameters.kind }}
+        name: ${{ parameters.name }}
+        owner: ${{ parameters.owner }}
+        node: ${{ parameters.node }}
+        cores: ${{ parameters.cores }}
+        memoryMb: ${{ parameters.memoryMb }}
+        diskGb: ${{ parameters.diskGb }}
+        cloneVmId: ${{ parameters.cloneVmId }}
+        sshPublicKey: ${{ parameters.sshPublicKey }}
+
+  output:
+    text:
+      - title: Provisioned
+        content: |
+          Guest **${{ parameters.name }}** created with VMID **${{ steps.provision.output.vmId }}**.
+          It appears in the catalog as `pve-${{ parameters.kind }}-${{ steps.provision.output.vmId }}` after the next sync (about 2 minutes).
