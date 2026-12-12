@@ -19,7 +19,9 @@ Local Backstage uses SQLite in `.cache/backstage-sqlite/`, reads the catalog fro
 
 Both environments generate TechDocs with MkDocs. For local generation, install `mkdocs-techdocs-core==1.7.1` and put `mkdocs` on your `PATH`. The deployed image already includes it. See the [TechDocs build command](docs/techdocs-publishing.md#prepare-and-publish) to preview the docs.
 
-Production layers `app-config.production.yaml` over `app-config.yaml` for the deployed URLs, PostgreSQL, the OAuth environment and the same catalog entry points on GitHub `main`. Before promoting an image, inject `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET` through the deployment’s secret configuration and use an OAuth app with callback `<BACKSTAGE_BACKEND_BASE_URL>/api/auth/github/handler/frame`. The pod connects to `k3s-lab` using its mounted service account. Keep the workstation `K8S_*` settings in the local environment.
+Production layers `app-config.production.yaml` over `app-config.yaml` for the deployed URLs, PostgreSQL, the OAuth environment and the same catalog entry points on GitHub `main`. The pod connects to `k3s-lab` using its mounted service account and CA. Production leaves the direct Argo CD API locator empty. Keep the workstation `K8S_*` and `ARGOCD_*` settings in the local environment.
+
+Before promoting an image, inject `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET` from a Kubernetes Secret using the Backstage chart’s `backstage.extraEnvVars`. Use an OAuth app with callback `<BACKSTAGE_BACKEND_BASE_URL>/api/auth/github/handler/frame`. `GITHUB_TOKEN` configures the GitHub integration for catalog and Scaffolder operations.
 
 For MCP clients that use a static token, add this block to the local config and set `BACKSTAGE_MCP_TOKEN` in the environment.
 

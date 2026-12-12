@@ -170,13 +170,12 @@ auth:
     guest: {}
     # Configure the GitHub OAuth provider.
     github:
-      development: &githubOAuth
+      development:
         clientId: ${AUTH_GITHUB_CLIENT_ID}
         clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
         signIn:
           resolvers:
             - resolver: userIdMatchingUserEntityAnnotation
-      production: *githubOAuth
   clientIdMetadataDocuments:
     enabled: false
     # Optional: restrict which `client_id` URLs are allowed (defaults to ['*'])
