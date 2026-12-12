@@ -1,0 +1,12 @@
+apiVersion: platform.io/v1alpha1
+kind: XBucket
+metadata:
+  annotations:
+    terasky.backstage.io/source-info: '{"pushToGit":true,"gitBranch":"main","gitRepo":"github.com?owner=pioneershahid&repo=platform-backstage","gitLayout":"custom","basePath":""}'
+    terasky.backstage.io/add-to-catalog: 'true'
+    terasky.backstage.io/owner: group:default/platform-team
+    terasky.backstage.io/source-file-url: https://github.com/pioneershahid/platform-backstage/blob/main/platform-apis/xbucket/claim/demo-bucket.yaml
+  name: demo-bucket
+spec:
+  provider: aws
+  versioning: true
