@@ -13,10 +13,11 @@ spec:
       required: [name, owner]
       properties:
         name:
-          title: Name
+          title: Service name prefix
           type: string
-          pattern: '^[a-z][a-z0-9-]{1,28}[a-z0-9]$'
-          description: The repository name under the pioneershahid GitHub account.
+          maxLength: 7
+          pattern: '^[a-z]([a-z0-9-]*[a-z0-9])?$'
+          description: Use up to 7 lowercase letters, digits or hyphens, starting with a letter. Backstage appends a unique task ID to fit the Helm and preview name limits.
         description:
           title: Description
           type: string
@@ -43,7 +44,7 @@ spec:
           title: Image pull Secret
           type: string
           description: Optional name of a registry Secret provisioned in the service and preview namespaces for private GHCR images.
-          pattern: '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+          pattern: '^([a-z0-9]([a-z0-9.-]*[a-z0-9])?)?$'
     - title: Optional lab resources
       properties:
         database:
@@ -59,6 +60,15 @@ spec:
           type: boolean
           default: false
   steps:
+    - id: applicationName
+      name: Generate the unique service name
+      action: roadiehq:utils:jsonata
+      input:
+        data:
+          name: ${{ parameters.name }}
+          taskId: ${{ context.task.id }}
+        expression: '{"name": name & "-" & $replace($replace(taskId, /^dry-run-/, ""), "-", "")}'
+
     - id: service
       name: Generate the service
       action: fetch:template
@@ -66,7 +76,7 @@ spec:
         url: ./skeleton
         targetPath: service
         values:
-          name: ${{ parameters.name }}
+          name: ${{ steps.applicationName.output.result.name }}
           description: ${{ parameters.description }}
           owner: ${{ parameters.owner }}
           baseDomain: ${{ parameters.baseDomain }}
@@ -75,7 +85,7 @@ spec:
       name: Create the service repository
       action: publish:github
       input:
-        repoUrl: github.com?owner=pioneershahid&repo=${{ parameters.name }}
+        repoUrl: github.com?owner=pioneershahid&repo=${{ steps.applicationName.output.result.name }}
         sourcePath: service
         description: ${{ parameters.description }}
         defaultBranch: main
@@ -90,7 +100,7 @@ spec:
         url: ./gitops
         targetPath: gitops
         values:
-          name: ${{ parameters.name }}
+          name: ${{ steps.applicationName.output.result.name }}
           owner: ${{ parameters.owner }}
           target: ${{ parameters.target }}
           database: ${{ parameters.database }}
@@ -102,8 +112,8 @@ spec:
       input:
         repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
         targetBranchName: main
-        branchName: backstage/idp-${{ parameters.name }}
-        title: Register Golden Path service ${{ parameters.name }}
+        branchName: backstage/idp-${{ steps.applicationName.output.result.name }}
+        title: Register Golden Path service ${{ steps.applicationName.output.result.name }}
         description: Registers the service with Argo CD and declares the selected lab resources.
         sourcePath: gitops
         targetPath: gitops/idp
@@ -114,6 +124,9 @@ spec:
         repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
         catalogInfoPath: /catalog-info.yaml
   output:
+    text:
+      - title: Service name
+        content: ${{ steps.applicationName.output.result.name }}
     links:
       - title: Service repository
         url: ${{ steps.publish.output.remoteUrl }}

@@ -1,10 +1,10 @@
-# Manual bucket reference for Backstage Scaffolder. Changes affect inputs and pull requests produced by the template.
+# Manual bucket exception for the Floci lab.
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
   name: aws-s3-bucket
-  title: AWS S3 Bucket
-  description: Request an S3 bucket. Opens a PR to the GitOps repo; ArgoCD syncs it and Crossplane creates the bucket.
+  title: Raw S3 Bucket (Floci)
+  description: Open a GitOps pull request for a raw Floci bucket. Use XBucket for standard requests.
   tags:
     - aws
     - s3
@@ -26,7 +26,7 @@ spec:
         region:
           title: AWS region
           type: string
-          default: eu-west-1
+          default: us-east-1
           enum: [eu-west-1, eu-west-2, eu-north-1, us-east-1, us-east-2]
         versioning:
           title: Enable versioning
@@ -38,7 +38,7 @@ spec:
           ui:field: OwnerPicker
           ui:options:
             catalogFilter:
-              kind: Group
+              - kind: Group
 
   steps:
     - id: render

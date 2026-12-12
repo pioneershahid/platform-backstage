@@ -1,3 +1,4 @@
+# Register after installing the Proxmox backend modules and OpenTofu.
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:

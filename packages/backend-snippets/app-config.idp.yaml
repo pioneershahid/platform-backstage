@@ -1,5 +1,5 @@
-# Merge these settings after installing the Proxmox modules. Append the two
-# template locations to the existing catalog.locations list.
+# Merge these settings after installing the Proxmox modules. Append the
+# template location to the existing catalog.locations list.
 
 proxmox:
   baseUrl: ${PROXMOX_URL}
@@ -20,10 +20,6 @@ integrations:
 catalog:
   locations:
     - type: file
-      target: ../../templates/golden-path-service/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
-      target: ../../templates/proxmox-lxc/template.yaml
+      target: ../backend-snippets/proxmox-template.yaml
       rules:
         - allow: [Template]

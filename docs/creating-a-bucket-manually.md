@@ -1,8 +1,8 @@
 # Creating a bucket manually (raw Bucket, ProviderConfig floci)
 
-Use XBucket for normal requests once its opted-in form is released. The raw template under `templates/s3-bucket` is a reference. This procedure is for an explicitly reviewed exception in the Floci lab. Keep `first-bucket` and `second-bucket` as they are.
+Use XBucket for standard requests. For an explicitly reviewed exception in the Floci lab, use **Raw S3 Bucket (Floci)** in Backstage or prepare the same GitOps change manually. Keep `first-bucket` and `second-bucket` as they are.
 
-Create a new branch from `pioneershahid/platform-backstage` main, for example `backstage/manual-lab-artifacts`. Add a new file at `buckets/lab-artifacts/bucket.yaml` with a unique external name. Confirm that no existing XBucket or raw Bucket manages that name.
+For a manual PR, branch from `pioneershahid/platform-engineering-lab` main, for example `backstage/manual-lab-artifacts`. Add a new file at `buckets/lab-artifacts/bucket.yaml` with a unique external name. Confirm that no existing XBucket or raw Bucket manages that name.
 
 ```yaml
 apiVersion: s3.aws.crossplane.io/v1beta1

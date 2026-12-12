@@ -22,10 +22,11 @@ spec:
         - replicas
       properties:
         name:
-          title: Application name
+          title: Application name prefix
           type: string
-          pattern: "^[a-z0-9]([-a-z0-9]*[a-z0-9])?$"
-          description: Lowercase DNS-compatible name used for the Deployment, Service, Ingress host, and Kubernetes namespace.
+          maxLength: 30
+          pattern: '^[a-z]([a-z0-9-]*[a-z0-9])?$'
+          description: Use up to 30 lowercase letters, digits or hyphens, starting with a letter. Backstage appends a unique task ID.
         description:
           title: Description
           type: string
@@ -68,14 +69,23 @@ spec:
             allowedKinds:
               - Group
   steps:
+    - id: applicationName
+      name: Generate the unique application name
+      action: roadiehq:utils:jsonata
+      input:
+        data:
+          name: ${{ parameters.name }}
+          taskId: ${{ context.task.id }}
+        expression: '{"name": name & "-" & $replace($replace(taskId, /^dry-run-/, ""), "-", "")}'
+
     - id: render-manifests
       name: Render Kubernetes manifests
       action: fetch:template
       input:
         url: ./skeleton/app
-        targetPath: gitops/applications/${{ parameters.name }}
+        targetPath: gitops/applications/${{ steps.applicationName.output.result.name }}
         values:
-          name: ${{ parameters.name }}
+          name: ${{ steps.applicationName.output.result.name }}
           description: ${{ parameters.description }}
           image: ${{ parameters.image }}
           port: ${{ parameters.port }}
@@ -89,21 +99,21 @@ spec:
         url: ./skeleton/argocd
         targetPath: gitops/argocd/apps
         values:
-          name: ${{ parameters.name }}
+          name: ${{ steps.applicationName.output.result.name }}
 
     - id: open-pr
       name: Open GitOps pull request
       action: publish:github:pull-request
       input:
         repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
-        branchName: backstage/${{ parameters.name }}
+        branchName: backstage/${{ steps.applicationName.output.result.name }}
         targetBranchName: main
-        title: "feat(gitops): deploy ${{ parameters.name }}"
+        title: "feat(gitops): deploy ${{ steps.applicationName.output.result.name }}"
         description: |
-          Deploys **${{ parameters.name }}** (${{ parameters.image }}) via Argo CD.
+          Deploys **${{ steps.applicationName.output.result.name }}** (${{ parameters.image }}) via Argo CD.
 
-          - `gitops/applications/${{ parameters.name }}/` (Deployment, Service, Ingress, Kustomization)
-          - `gitops/argocd/apps/${{ parameters.name }}.yaml`
+          - `gitops/applications/${{ steps.applicationName.output.result.name }}/` (Deployment, Service, Ingress, Kustomization)
+          - `gitops/argocd/apps/${{ steps.applicationName.output.result.name }}.yaml`
     - id: render-delivery
       name: Render source-repository delivery workflow
       if: ${{ parameters.deliveryRepository }}
@@ -112,7 +122,7 @@ spec:
         url: ./skeleton/delivery
         targetPath: delivery
         values:
-          name: ${{ parameters.name }}
+          name: ${{ steps.applicationName.output.result.name }}
           target: deployment
           port: ${{ parameters.port }}
     - id: open-delivery-pr
@@ -121,12 +131,15 @@ spec:
       action: publish:github:pull-request
       input:
         repoUrl: ${{ parameters.deliveryRepository }}
-        branchName: backstage/delivery-${{ parameters.name }}
+        branchName: backstage/delivery-${{ steps.applicationName.output.result.name }}
         targetBranchName: main
         sourcePath: delivery
-        title: Add application delivery workflow
+        title: Add delivery for ${{ steps.applicationName.output.result.name }}
         description: Add the reusable GHCR pipeline for this application. Merge the reviewed workload GitOps PR first.
   output:
+    text:
+      - title: Application name
+        content: ${{ steps.applicationName.output.result.name }}
     links:
       - title: View GitOps Pull Request
         url: ${{ steps['open-pr'].output.remoteUrl }}
