@@ -1,4 +1,4 @@
-# Default application settings for Backstage. Changes affect local operation, catalog and cluster discovery.
+# Shared Backstage settings with workstation defaults for URLs, SQLite, and catalog paths.
 app:
   title: Platform Engineering Lab
   baseUrl: http://localhost:3000
@@ -160,7 +160,7 @@ proxy:
 techdocs:
   builder: 'local' # Alternatives - 'external'
   generator:
-    runIn: 'docker' # Alternatives - 'local'
+    runIn: local
   publisher:
     type: 'local' # Alternatives - 'googleGcs' or 'awsS3'. Read documentation for using alternatives.
 
@@ -168,7 +168,15 @@ auth:
   environment: development
   providers:
     guest: {}
-    # Configure the GitHub OAuth provider in app-config.local.yaml when needed.
+    # Configure the GitHub OAuth provider.
+    github:
+      development: &githubOAuth
+        clientId: ${AUTH_GITHUB_CLIENT_ID}
+        clientSecret: ${AUTH_GITHUB_CLIENT_SECRET}
+        signIn:
+          resolvers:
+            - resolver: userIdMatchingUserEntityAnnotation
+      production: *githubOAuth
   clientIdMetadataDocuments:
     enabled: false
     # Optional: restrict which `client_id` URLs are allowed (defaults to ['*'])
@@ -193,29 +201,9 @@ catalog:
     - type: file
       target: ../../catalog-info.yaml
     - type: file
-      target: ../../catalog/examples.yaml
-    - type: file
-      target: ../../examples/org.yaml
+      target: ../../catalog/org.yaml
       rules:
         - allow: [User, Group]
-    - type: file
-      target: ../../examples/template/template.yaml
-      rules:
-        - allow: [Template]
-    - type: file
-      target: ../../templates/node-service/template.yaml
-      rules:
-        - allow: [Template]
-
-    ## Uncomment these lines to add more example data
-    # - type: url
-    #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/all.yaml
-
-    ## Uncomment these lines to add an example org
-    # - type: url
-    #   target: https://github.com/backstage/backstage/blob/master/packages/catalog-model/examples/acme-corp.yaml
-    #   rules:
-    #     - allow: [User, Group]
 
 kubernetesIngestor:
   defaultOwner: platform-team
@@ -228,12 +216,12 @@ kubernetesIngestor:
     excludedNamespaces:
       - kube-public
       - kube-system
-      # - argocd
-      # - backstage
-      # - crossplane-system
-      # - external-secrets
-      # - monitoring
-      # - vault
+      - argocd
+      - backstage
+      - crossplane-system
+      - external-secrets
+      - monitoring
+      - vault
   crossplane:
     enabled: true
     claims:
@@ -249,23 +237,40 @@ kubernetesIngestor:
         git:
           repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
           targetBranch: main
-          branchPrefix: backstage/
         allowRepoSelection: false
+        
 crossplane:
   enablePermissions: false
 kyverno:
   enablePermissions: false
-argocd:
-  appLocatorMethods: []
+
+
 kubernetes:
   frontend:
     podDelete:
-      enabled: true
+      enabled: false
   serviceLocatorMethod:
-    type: 'multiTenant'
+    type: multiTenant
   clusterLocatorMethods:
-    - type: 'config'
-      clusters: []
+    - type: config
+      clusters:
+        - name: k3s-lab
+          title: K3s Lab
+          url: ${K8S_CLUSTER_URL:-https://kubernetes.default.svc}
+          authProvider: serviceAccount
+          serviceAccountToken: ${K8S_SERVICE_ACCOUNT_TOKEN}
+          caData: ${K8S_CA_DATA}
+          skipTLSVerify: false
+          skipMetricsLookup: true
+
+argocd:
+  appLocatorMethods:
+    - type: config
+      instances:
+        - name: primary
+          url: ${ARGOCD_URL}
+          token: ${ARGOCD_AUTH_TOKEN}
+
 aiRules:
   allowedRuleTypes:
     - 'cursor'

@@ -5,11 +5,14 @@ import {
   isArgocdConfigured,
 } from '@backstage-community/plugin-redhat-argocd';
 import { convertLegacyPlugin } from '@backstage/core-compat-api';
+import { SignInPage } from '@backstage/core-components';
+import { githubAuthApiRef } from '@backstage/core-plugin-api';
 import { createApp } from '@backstage/frontend-defaults';
 import {
   createFrontendModule,
   PageBlueprint,
 } from '@backstage/frontend-plugin-api';
+import { SignInPageBlueprint } from '@backstage/plugin-app-react';
 import catalogPlugin from '@backstage/plugin-catalog/alpha';
 import {
   convertLegacyEntityCardExtension,
@@ -34,6 +37,28 @@ const catalogRedirect = createFrontendModule({
         path: '/',
         noHeader: true,
         loader: async () => <Navigate to="/catalog" replace />,
+      },
+    }),
+  ],
+});
+
+const githubSignIn = createFrontendModule({
+  pluginId: 'app',
+  extensions: [
+    SignInPageBlueprint.make({
+      params: {
+        loader: async () => props =>
+          (
+            <SignInPage
+              {...props}
+              provider={{
+                id: 'github-auth-provider',
+                title: 'GitHub',
+                message: 'Sign in using GitHub',
+                apiRef: githubAuthApiRef,
+              }}
+            />
+          ),
       },
     }),
   ],
@@ -75,6 +100,7 @@ if (typeof globalThis.crypto.randomUUID !== 'function') {
 export default createApp({
   features: [
     catalogRedirect,
+    githubSignIn,
     convertedArgoCDPlugin,
     catalogPlugin,
     scaffolderPlugin,

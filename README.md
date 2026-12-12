@@ -4,48 +4,22 @@ This directory contains the portal source, configuration, catalog, and templates
 
 ## Develop locally
 
-Run these commands from the directory containing this README and `package.json`. Use Node 24.15.0 to match the image workflow.
+Run these commands from the directory containing this README and `package.json`. Use Node 24.15.0 to match the image workflow. Set up `.env` from `.env.example` before starting Backstage.
 
 ```shell
 corepack yarn install --immutable
 corepack yarn start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) and choose **Enter** under Guest. The backend runs on port 7007. Local SQLite databases live in `.cache/backstage-sqlite/`, and the portal loads the lab catalog, organization, and templates from disk.
+Use a GitHub OAuth app with homepage `http://localhost:3000` and callback `http://localhost:7007/api/auth/github/handler/frame`. Open `http://localhost:3000` and sign in with GitHub. Register additional users in `catalog/org.yaml` using their GitHub `node_id`.
 
-This revision uses Guest sign-in. Set `GITHUB_TOKEN` in the environment to enable GitHub catalog reads and publishing actions. For local Kubernetes or Argo CD data, copy the corresponding settings into `app-config.local.yaml` and supply the referenced environment variables.
+The start command loads `.env` from the project root. Restart Backstage after changing `.env`. Variables already set in the shell take precedence over the file.
 
-```yaml
-# GitHub OAuth for a later revision. It also needs the GitHub auth backend
-# module and a frontend sign-in page that offers GitHub.
-# auth:
-#   providers:
-#     github:
-#       development:
-#         clientId: ${GITHUB_CLIENT_ID}
-#         clientSecret: ${GITHUB_CLIENT_SECRET}
-#         signIn:
-#           resolvers:
-#             - resolver: usernameMatchingUserEntityName
-# kubernetes:
-#   clusterLocatorMethods:
-#     - type: config
-#       clusters:
-#         - name: k3s-lab
-#           url: ${KUBERNETES_URL}
-#           authProvider: serviceAccount
-#           serviceAccountToken: ${KUBERNETES_SERVICE_ACCOUNT_TOKEN}
-#           skipTLSVerify: false
-# argocd:
-#   appLocatorMethods:
-#     - type: config
-#       instances:
-#         - name: primary
-#           url: ${ARGOCD_URL}
-#           token: ${ARGOCD_AUTH_TOKEN}
-```
+Local Backstage uses SQLite in `.cache/backstage-sqlite/`, reads the catalog from the checkout, and connects to `k3s-lab` with `K8S_CLUSTER_URL`, `K8S_SERVICE_ACCOUNT_TOKEN`, and the base64-encoded CA certificate in `K8S_CA_DATA`. Keep any workstation-specific YAML overrides in the ignored `app-config.local.yaml`.
 
-TechDocs uses Docker locally and MkDocs inside the deployed container. See the [TechDocs build command](docs/techdocs-publishing.md#prepare-and-publish) to preview the docs.
+Both environments generate TechDocs with MkDocs. For local generation, install `mkdocs-techdocs-core==1.7.1` and put `mkdocs` on your `PATH`. The deployed image already includes it. See the [TechDocs build command](docs/techdocs-publishing.md#prepare-and-publish) to preview the docs.
+
+Production layers `app-config.production.yaml` over `app-config.yaml` for the deployed URLs, PostgreSQL, the OAuth environment and the same catalog entry points on GitHub `main`. Before promoting an image, inject `AUTH_GITHUB_CLIENT_ID` and `AUTH_GITHUB_CLIENT_SECRET` through the deployment’s secret configuration and use an OAuth app with callback `<BACKSTAGE_BACKEND_BASE_URL>/api/auth/github/handler/frame`. The pod connects to `k3s-lab` using its mounted service account. Keep the workstation `K8S_*` settings in the local environment.
 
 For MCP clients that use a static token, add this block to the local config and set `BACKSTAGE_MCP_TOKEN` in the environment.
 

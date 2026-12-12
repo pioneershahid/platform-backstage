@@ -25,3 +25,15 @@ spec:
   lifecycle: experimental
   owner: group:platform-team
 ---
+apiVersion: backstage.io/v1alpha1
+kind: Location
+metadata:
+  name: platform-engineering-catalog
+  description: Platform Engineering Lab catalog
+
+spec:
+  targets:
+    - ./catalog/examples.yaml
+    - ./examples/template/template.yaml
+    - ./templates/node-service/template.yaml
+    - ./templates/golden-path-service/template.yaml
