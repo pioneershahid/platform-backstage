@@ -57,7 +57,7 @@ spec:
       name: Open pull request
       action: publish:github:pull-request
       input:
-        repoUrl: github.com?owner=pioneershahid&repo=platform-backstage
+        repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
         branchName: backstage/s3-${{ parameters.bucketName }}
         targetBranchName: main
         title: 'Add S3 bucket ${{ parameters.bucketName }}'

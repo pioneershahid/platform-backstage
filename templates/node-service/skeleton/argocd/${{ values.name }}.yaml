@@ -7,7 +7,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/pioneershahid/platform-backstage.git
+    repoURL: https://github.com/pioneershahid/platform-engineering-lab.git
     targetRevision: main
     path: gitops/applications/${{ values.name }}
   destination:

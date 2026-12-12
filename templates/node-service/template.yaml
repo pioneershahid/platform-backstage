@@ -46,6 +46,10 @@ spec:
           default: 1
           minimum: 1
           maximum: 5
+        deliveryRepository:
+          title: Existing application source repository (optional)
+          description: Open a separate CI workflow pull request in this repository.
+          type: string
           pattern: '^github[.]com[?]owner=pioneershahid&repo=[A-Za-z0-9._-]+$'
           ui:field: RepoUrlPicker
           ui:options:
@@ -91,7 +95,7 @@ spec:
       name: Open GitOps pull request
       action: publish:github:pull-request
       input:
-        repoUrl: github.com?owner=pioneershahid&repo=platform-backstage
+        repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
         branchName: backstage/${{ parameters.name }}
         targetBranchName: main
         title: "feat(gitops): deploy ${{ parameters.name }}"

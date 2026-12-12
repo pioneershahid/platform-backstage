@@ -247,7 +247,7 @@ kubernetesIngestor:
           - github.com
         target: github
         git:
-          repoUrl: github.com?owner=pioneershahid&repo=platform-backstage
+          repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
           targetBranch: main
           branchPrefix: backstage/
         allowRepoSelection: false
