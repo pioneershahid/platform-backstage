@@ -53,6 +53,22 @@ spec:
           type: integer
           minimum: 2
           default: 8
+        datastore:
+          title: Root disk storage (LXC only)
+          type: string
+          minLength: 1
+          default: local-lvm
+          description: Storage ID on the selected node that supports container root disks.
+        bridge:
+          title: Network bridge (LXC only)
+          type: string
+          minLength: 1
+          default: vmbr0
+          description: Bridge on the selected node. The container uses DHCP.
+        templateFileId:
+          title: OS template file ID (LXC only)
+          type: string
+          description: Leave blank to use the platform default. Example local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst.
         cloneVmId:
           title: Template VMID to clone (VM only)
           type: integer
@@ -74,6 +90,9 @@ spec:
         cores: ${{ parameters.cores }}
         memoryMb: ${{ parameters.memoryMb }}
         diskGb: ${{ parameters.diskGb }}
+        datastore: ${{ parameters.datastore }}
+        bridge: ${{ parameters.bridge }}
+        templateFileId: ${{ parameters.templateFileId }}
         cloneVmId: ${{ parameters.cloneVmId }}
         sshPublicKey: ${{ parameters.sshPublicKey }}
 

@@ -307,7 +307,7 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
     cores: 2,
     memoryMb: 2048,
     diskGb: 8,
-    datastore: 'local-zfs',
+    datastore: 'local-lvm',
     bridge: 'vmbr0',
     osType: 'debian',
   } as const;
@@ -388,7 +388,7 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
           disk_gb: i.diskGb ?? defaults.diskGb,
           datastore: i.datastore ?? defaults.datastore,
           bridge: i.bridge ?? defaults.bridge,
-          template_file_id: i.templateFileId ?? s.defaultLxcTemplate,
+          template_file_id: i.templateFileId?.trim() || s.defaultLxcTemplate,
           os_type: i.osType ?? defaults.osType,
         };
       } else {
