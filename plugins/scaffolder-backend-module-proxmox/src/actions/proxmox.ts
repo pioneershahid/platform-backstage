@@ -32,7 +32,7 @@ function readSettings(config: Config): ProxmoxSettings {
     defaultNode: c.getOptionalString('defaultNode') ?? 'pve',
     defaultLxcTemplate:
       c.getOptionalString('defaultLxcTemplate') ??
-      'local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst',
+      'local:vztmpl/debian-13-standard_13.6-1_amd64.tar.zst',
     tofuBinary: c.getOptionalString('tofuBinary') ?? 'tofu',
     stateDir: c.getOptionalString('stateDir') ?? '/var/lib/backstage/proxmox',
   };
