@@ -1,8 +1,11 @@
 site_name: Platform Engineering Lab
 docs_dir: docs
 nav:
-  - Overview: index.md
-  - Develop and request resources:
+  - Start here: index.md
+  - Review the platform:
+      - Architecture and delivery: architecture.md
+      - Status against the original request: status-vs-request.md
+  - Request resources:
       - Developer guide: developer-guide.md
       - XBucket: request-xbucket.md
       - XQueue: request-xqueue.md
@@ -16,8 +19,7 @@ nav:
       - Add or change a platform API: platform-engineer-guide.md
       - Add to Backstage: add-to-backstage.md
       - TechDocs generation and publishing: techdocs-publishing.md
-  - Reference and design:
-      - Architecture and delivery: architecture.md
+  - Learn how it works:
       - Catalog and plugins: catalog-and-plugins.md
       - Argo CD ownership and portal status: argocd-portal-status.md
       - Portal and platform API design: portal-api-design.md
@@ -27,6 +29,5 @@ nav:
       - Creating a bucket manually: creating-a-bucket-manually.md
       - XBucket rollout: xbucket-rollout.md
       - PostgreSQL backup design: postgresql-backup-cronjob.md
-      - Status against the original request: status-vs-request.md
 plugins:
   - techdocs-core

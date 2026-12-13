@@ -21,6 +21,17 @@ export const catalogModuleProxmox = createBackendModule({
         scheduler: coreServices.scheduler,
       },
       async init({ catalog, config, logger, scheduler }) {
+        const settings = config.getOptionalConfig('proxmox');
+        if (
+          !settings?.getOptionalString('baseUrl') ||
+          !settings.getOptionalString('tokenId') ||
+          !settings.getOptionalString('tokenSecret')
+        ) {
+          logger.info(
+            'Proxmox catalog sync is disabled because credentials are unavailable',
+          );
+          return;
+        }
         const provider = ProxmoxEntityProvider.fromConfig(config, {
           logger,
           schedule: scheduler.createScheduledTaskRunner({

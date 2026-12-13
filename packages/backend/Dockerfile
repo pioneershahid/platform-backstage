@@ -35,6 +35,15 @@ RUN corepack enable && \
     mkdir -p /home/node/.cache/node/corepack && \
     chown -R node:node /home/node/.cache
 
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates \
+ && curl --proto '=https' --tlsv1.2 -fsSL https://get.opentofu.org/install-opentofu.sh -o /tmp/install-opentofu.sh \
+ && chmod +x /tmp/install-opentofu.sh \
+ && /tmp/install-opentofu.sh --install-method deb \
+ && rm -f /tmp/install-opentofu.sh \
+ && rm -rf /var/lib/apt/lists/* \
+ && mkdir -p /var/lib/backstage/proxmox \
+ && chown -R node:node /var/lib/backstage
+
 # From here on we use the least-privileged `node` user to run the backend.
 USER node
 

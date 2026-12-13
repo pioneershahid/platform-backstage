@@ -1,5 +1,26 @@
 # Add an application, template or team to Backstage
 
+## Proxmox provisioning
+
+Open **Create** and look for **Proxmox dev box (LXC or VM)**. Backstage discovers
+`template:default/proxmox-guest` through the root catalog. Local Backstage reads
+the checkout, and the K3s deployment reads the catalog from GitHub `main`.
+
+Check **Installed Actions** for `proxmox:vm:provision`. For K3s, the Backstage
+image includes OpenTofu, the deployment reads credentials from the
+`backstage-proxmox` Secret, and the PVC preserves guest state. To provision
+from a workstation, install `tofu`, set the three `PROXMOX_*` environment
+variables from `.env.example`, and set `proxmox.stateDir` to a persistent
+directory writable by your local Backstage process in `app-config.local.yaml`.
+The configured node, storage, bridge, and LXC image or VM template must exist
+in Proxmox. A VM request requires the numeric template VMID.
+
+After a successful run, use the VMID from the task output to look for
+`resource:default/pve-lxc-<vmid>` or `resource:default/pve-vm-<vmid>` after the
+next catalog sync.
+
+## Register catalog entries
+
 1. **Identify the source of the new entry.** `catalog-info.yaml` registers the handwritten application and raw bucket templates under `templates/`. `app-config.yaml` uses local files, and `app-config.production.yaml` uses GitHub `main`. Both run TeraSky Kubernetes Ingestor against `k3s-lab` for workload discovery and eligible XRD forms.
 
     For a new Crossplane API, start with the definition and composition in PlatformProject, for example `platform-apis/xapplication/definition/definition.yaml` and `composition.yaml`. The XRD opts in with `terasky.backstage.io/add-to-catalog: "true"`, names its GitOps `target-path`, and supplies its schema. Review its Argo CD definition and request Applications under `gitops/argocd/apps/`. Generated forms appear only after approved GitOps activation and Ingestor discovery. That gate ties the form to a schema the cluster actually serves. For ordinary workloads, opt the rendered Deployment into ingestion instead. [Ingestor overview and annotations](https://terasky-oss.github.io/backstage-plugins/plugins/kubernetes-ingestor/overview/)

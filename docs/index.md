@@ -1,19 +1,24 @@
 # Platform Engineering Lab
 
-## Develop and request resources
+## Review the platform
 
-- [Developer guide](developer-guide.md) for application delivery and the XBucket, XQueue, XDatabase and XApplication walkthroughs.
-- [Edit an existing request](edit-a-request.md) to submit a reviewed change to a resource.
+- [Architecture and repository ownership](architecture.md)
+- [Delivery status](status-vs-request.md)
 
-## Maintain the platform
+## Jump to a task
 
-- [K3s operations and releases](k3s-operations.md#promote-or-roll-back-the-backstage-image) for Backstage image promotion, rollbacks and cluster operations.
-- [Kyverno audit policies](kyverno-audit.md) for the active checks and how to read their reports.
-- [Platform API guide](platform-engineer-guide.md) and [Backstage catalog guide](add-to-backstage.md) for adding APIs, catalog entries and templates.
-- [TechDocs](techdocs-publishing.md) for site generation and publishing.
+- Request an [application](request-xapplication.md), [bucket](request-xbucket.md),
+  [queue](request-xqueue.md), or [database](request-xdatabase.md).
+- [Edit an existing request](edit-a-request.md).
+- [Add a service, template or team to Backstage](add-to-backstage.md).
+- [Find and run the Proxmox provisioning template](add-to-backstage.md#proxmox-provisioning).
+- [Run K3s and promote a Backstage release](k3s-operations.md).
 
-## Reference and design
+## Learn how it works
 
-- [Architecture and delivery](architecture.md) for the system map and repository layout.
-- [Catalog and plugins](catalog-and-plugins.md) for ownership, workload discovery and Kubernetes views.
-- [Status against the original request](status-vs-request.md) for delivery history and open work.
+- Start with the [developer guide](developer-guide.md), then try the
+  [portfolio delivery walkthrough](portfolio-delivery.md).
+- [Design and verify a platform API](platform-engineer-guide.md).
+- Explore [catalog and plugin behavior](catalog-and-plugins.md),
+  [Kyverno audit policies](kyverno-audit.md), and
+  [TechDocs publishing](techdocs-publishing.md).

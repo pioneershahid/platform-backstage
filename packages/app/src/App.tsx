@@ -6,7 +6,11 @@ import {
 } from '@backstage-community/plugin-redhat-argocd';
 import { convertLegacyPlugin } from '@backstage/core-compat-api';
 import { SignInPage } from '@backstage/core-components';
-import { githubAuthApiRef } from '@backstage/core-plugin-api';
+import {
+  configApiRef,
+  githubAuthApiRef,
+  useApi,
+} from '@backstage/core-plugin-api';
 import { createApp } from '@backstage/frontend-defaults';
 import {
   createFrontendModule,
@@ -47,18 +51,25 @@ const githubSignIn = createFrontendModule({
   extensions: [
     SignInPageBlueprint.make({
       params: {
-        loader: async () => props =>
-          (
+        loader: async () => props => {
+          const config = useApi(configApiRef);
+          const github = {
+            id: 'github-auth-provider',
+            title: 'GitHub',
+            message: 'Sign in using GitHub',
+            apiRef: githubAuthApiRef,
+          };
+          return (
             <SignInPage
               {...props}
-              provider={{
-                id: 'github-auth-provider',
-                title: 'GitHub',
-                message: 'Sign in using GitHub',
-                apiRef: githubAuthApiRef,
-              }}
+              providers={
+                config.getOptionalString('auth.environment') === 'development'
+                  ? ['guest', github]
+                  : [github]
+              }
             />
-          ),
+          );
+        },
       },
     }),
   ],

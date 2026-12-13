@@ -11,7 +11,7 @@ corepack yarn install --immutable
 corepack yarn start
 ```
 
-Use a GitHub OAuth app with homepage `http://localhost:3000` and callback `http://localhost:7007/api/auth/github/handler/frame`. Open `http://localhost:3000` and sign in with GitHub. Register additional users in `catalog/org.yaml` using their GitHub `node_id`.
+Open `http://localhost:3000` and choose **Guest** for local development. To sign in with GitHub, use a GitHub OAuth app with homepage `http://localhost:3000` and callback `http://localhost:7007/api/auth/github/handler/frame`. Register additional GitHub users in `catalog/org.yaml` using their GitHub `node_id`.
 
 The start command loads `.env` from the project root. Restart Backstage after changing `.env`. Variables already set in the shell take precedence over the file.
 

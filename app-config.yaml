@@ -289,3 +289,15 @@ permission:
 mcpActions:
   name: Platform Engineering Lab
   description: 'Tools for managing your software catalog, creating new services from templates, and exploring your developer portal' # optional
+
+# Proxmox guest provisioning and catalog discovery.
+proxmox:
+  baseUrl: ${PROXMOX_URL}
+  tokenId: ${PROXMOX_TOKEN_ID}             # user@realm!tokenname
+  tokenSecret: ${PROXMOX_TOKEN_SECRET}
+  insecure: false
+  defaultNode: pve
+  defaultOwner: group:default/platform-team
+  defaultLxcTemplate: local:vztmpl/debian-12-standard_12.7-1_amd64.tar.zst
+  stateDir: /var/lib/backstage/proxmox   # OpenTofu state per guest; persist this volume!
+  tofuBinary: tofu

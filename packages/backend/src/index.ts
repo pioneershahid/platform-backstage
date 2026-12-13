@@ -26,6 +26,7 @@ backend.add(import('@backstage/plugin-techdocs-backend'));
 // auth plugin
 backend.add(import('@backstage/plugin-auth-backend'));
 backend.add(import('@backstage/plugin-auth-backend-module-github-provider'));
+backend.add(import('@backstage/plugin-auth-backend-module-guest-provider'));
 
 // catalog plugin
 backend.add(import('@backstage/plugin-catalog-backend'));
@@ -83,4 +84,6 @@ backend.add(import('@internal/backstage-plugin-scaffolder-backend-module-proxmox
 
 // Catalog: Proxmox VMs + LXCs appear as Resource entities
 backend.add(import('@internal/backstage-plugin-catalog-backend-module-proxmox'));
+backend.add(import('@internal/backstage-plugin-catalog-backend-module-proxmox'));
+backend.add(import('@internal/backstage-plugin-scaffolder-backend-module-proxmox'));
 backend.start();
