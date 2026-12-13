@@ -302,6 +302,16 @@ function cleanTags(tags: Array<string | undefined>): string[] {
 // ---------------------------------------------------------------------------
 
 export function createProxmoxProvisionAction(options: { config: Config }) {
+  const defaults = {
+    kind: 'lxc',
+    cores: 2,
+    memoryMb: 2048,
+    diskGb: 8,
+    datastore: 'local-zfs',
+    bridge: 'vmbr0',
+    osType: 'debian',
+  } as const;
+
   return createTemplateAction({
     id: 'proxmox:vm:provision',
     supportsDryRun: true,
@@ -309,7 +319,7 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
       'Provisions an LXC container or a cloned VM on Proxmox via OpenTofu (bpg/proxmox).',
     schema: {
       input: {
-        kind: z => z.enum(['lxc', 'vm']).default('lxc'),
+        kind: z => z.enum(['lxc', 'vm']).default(defaults.kind),
         name: z =>
           z
             .string()
@@ -317,13 +327,13 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
         node: z => z.string().optional(),
         owner: z => z.string().optional(),
         vmId: z => z.number().int().optional(),
-        cores: z => z.number().int().min(1).max(32).default(2),
-        memoryMb: z => z.number().int().min(256).default(2048),
-        diskGb: z => z.number().int().min(2).default(8),
-        datastore: z => z.string().default('local-zfs'),
-        bridge: z => z.string().default('vmbr0'),
+        cores: z => z.number().int().min(1).max(32).default(defaults.cores),
+        memoryMb: z => z.number().int().min(256).default(defaults.memoryMb),
+        diskGb: z => z.number().int().min(2).default(defaults.diskGb),
+        datastore: z => z.string().default(defaults.datastore),
+        bridge: z => z.string().default(defaults.bridge),
         templateFileId: z => z.string().optional(),
-        osType: z => z.string().default('debian'),
+        osType: z => z.string().default(defaults.osType),
         cloneVmId: z => z.number().int().min(100).optional(),
         sshPublicKey: z => z.string().optional(),
         extraTags: z => z.array(z.string()).optional(),
@@ -336,7 +346,9 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
     async handler(ctx) {
       const s = readSettings(options.config);
       const i = ctx.input;
-      if (i.kind === 'vm' && i.cloneVmId === undefined) {
+      // Scaffolder validates the JSON schema and passes the original input.
+      const kind = i.kind ?? defaults.kind;
+      if (kind === 'vm' && i.cloneVmId === undefined) {
         throw new Error('cloneVmId is required when kind is "vm"');
       }
       const node = i.node ?? s.defaultNode;
@@ -349,7 +361,7 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
 
       if (ctx.isDryRun) {
         ctx.logger.info(
-          `[dry-run] would provision ${i.kind} "${i.name}" on node ${node}`,
+          `[dry-run] would provision ${kind} "${i.name}" on node ${node}`,
         );
         ctx.output('vmId', 0);
         ctx.output('stateDir', workdir);
@@ -364,20 +376,20 @@ export function createProxmoxProvisionAction(options: { config: Config }) {
         vm_id: i.vmId ?? null,
         description: `Provisioned by Backstage${i.owner ? ` for ${i.owner}` : ''}`,
         tags,
-        cores: i.cores,
-        memory_mb: i.memoryMb,
+        cores: i.cores ?? defaults.cores,
+        memory_mb: i.memoryMb ?? defaults.memoryMb,
         ssh_public_key: i.sshPublicKey ?? '',
       };
 
-      if (i.kind === 'lxc') {
+      if (kind === 'lxc') {
         hcl = LXC_HCL;
         vars = {
           ...common,
-          disk_gb: i.diskGb,
-          datastore: i.datastore,
-          bridge: i.bridge,
+          disk_gb: i.diskGb ?? defaults.diskGb,
+          datastore: i.datastore ?? defaults.datastore,
+          bridge: i.bridge ?? defaults.bridge,
           template_file_id: i.templateFileId ?? s.defaultLxcTemplate,
-          os_type: i.osType,
+          os_type: i.osType ?? defaults.osType,
         };
       } else {
         hcl = VM_HCL;
