@@ -84,6 +84,5 @@ backend.add(import('@internal/backstage-plugin-scaffolder-backend-module-proxmox
 
 // Catalog: Proxmox VMs + LXCs appear as Resource entities
 backend.add(import('@internal/backstage-plugin-catalog-backend-module-proxmox'));
-backend.add(import('@internal/backstage-plugin-catalog-backend-module-proxmox'));
-backend.add(import('@internal/backstage-plugin-scaffolder-backend-module-proxmox'));
+
 backend.start();
