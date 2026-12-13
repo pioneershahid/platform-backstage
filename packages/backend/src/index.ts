@@ -77,4 +77,10 @@ backend.add(import('@backstage/plugin-signals-backend'));
 // mcp actions plugin
 backend.add(import('@backstage/plugin-mcp-actions-backend'));
 
+// proxmox plugin
+// Scaffolder actions: proxmox:vm:provision / proxmox:vm:destroy
+backend.add(import('@internal/backstage-plugin-scaffolder-backend-module-proxmox'));
+
+// Catalog: Proxmox VMs + LXCs appear as Resource entities
+backend.add(import('@internal/backstage-plugin-catalog-backend-module-proxmox'));
 backend.start();
