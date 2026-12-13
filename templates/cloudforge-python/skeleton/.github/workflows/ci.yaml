@@ -1,0 +1,28 @@
+﻿{% raw %}
+name: CloudForge delivery
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  delivery:
+    permissions:
+      contents: read
+      packages: write
+    uses: pioneershahid/platform-backstage/.github/workflows/reusable-app-delivery.yml@main
+    with:
+      application: ${{ github.event.repository.name }}
+      target: cloudforge
+      port: 3000
+      python-version: '3.13'
+      scan-image: true
+      gitops-repository: pioneershahid/platform-engineering-lab
+      dry-run: ${{ github.event_name == 'pull_request' }}
+    secrets:
+      GITOPS_PR_TOKEN: ${{ secrets.GITOPS_PR_TOKEN }}
+{% endraw %}

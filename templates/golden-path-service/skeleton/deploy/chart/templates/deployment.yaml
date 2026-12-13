@@ -30,7 +30,7 @@ spec:
       {{- end }}
       containers:
         - name: app
-          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          image: {{ default (printf "%s:%s" .Values.image.repository .Values.image.tag) .Values.image.reference | quote }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           securityContext:
             allowPrivilegeEscalation: false
@@ -43,6 +43,13 @@ spec:
           env:
             - name: PORT
               value: {{ .Values.service.port | quote }}
+            {{- with (.Values.runtime | default dict).environment }}
+            {{- toYaml . | nindent 12 }}
+            {{- end }}
+          {{- with (.Values.runtime | default dict).secrets }}
+          envFrom:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
           readinessProbe:
             httpGet:
               path: /healthz

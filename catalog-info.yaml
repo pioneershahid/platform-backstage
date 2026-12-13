@@ -14,13 +14,17 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: backstage
+  title: Backstage
   description: Backstage portal for the Platform Engineering Lab
   annotations:
+    platform.io/landscape: 'true'
+    platform.io/logo: backstage
     github.com/project-slug: pioneershahid/platform-backstage
     backstage.io/techdocs-ref: url:https://github.com/pioneershahid/platform-backstage/tree/main
     backstage.io/kubernetes-id: backstage
     backstage.io/kubernetes-namespace: backstage
 spec:
+  system: developer-portal
   type: website
   lifecycle: experimental
   owner: group:platform-team
@@ -33,8 +37,10 @@ metadata:
 
 spec:
   targets:
+    - ./platform-catalog/landscape.yaml
     - ./templates/node-service/template.yaml
     - ./templates/golden-path-service/template.yaml
+    - ./templates/cloudforge-python.yaml
     - ./templates/s3-bucket/template.yaml
     - ./templates/update-kubernetes-manifest/template.yaml
     - ./templates/proxmox-guest/template.yaml

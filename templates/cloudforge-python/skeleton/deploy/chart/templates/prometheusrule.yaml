@@ -1,0 +1,30 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ include "svc.fullname" . }}
+  labels:
+    release: kube-prometheus-stack
+spec:
+  groups:
+    - name: {{ include "svc.fullname" . }}.slo
+      rules:
+        - alert: CloudForgeBucketErrors
+          expr: |
+            sum(increase(http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",route="/bucket",status=~"5.."}[5m])) >= 3
+          for: 1m
+          labels:
+            severity: warning
+          annotations:
+            summary: Repeated errors from the Floci bucket check
+        - alert: CloudForgeAvailabilityBurn
+          expr: |
+            (
+              sum(rate(http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",status=~"5.."}[5m]))
+              /
+              sum(rate(http_request_duration_seconds_count{namespace="{{ .Release.Namespace }}",status=~"[235].."}[5m]))
+            ) > 0.05
+          for: 5m
+          labels:
+            severity: warning
+          annotations:
+            summary: Five-minute error ratio is above five percent

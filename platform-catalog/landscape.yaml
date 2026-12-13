@@ -1,0 +1,490 @@
+﻿apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: observability
+  title: Observability
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: monitoring
+  title: Monitoring
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+spec:
+  owner: group:default/platform-team
+  domain: observability
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: prometheus
+  title: Prometheus
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: prometheus
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: monitoring
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: dashboards
+  title: Dashboards
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+spec:
+  owner: group:default/platform-team
+  domain: observability
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: grafana
+  title: Grafana
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: grafana
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: dashboards
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: developer-control
+  title: Developer Control
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: developer-portal
+  title: Developer portal
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+spec:
+  owner: group:default/platform-team
+  domain: developer-control
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: developer-assistants
+  title: Developer assistants
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+spec:
+  owner: group:default/platform-team
+  domain: developer-control
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: github-copilot
+  title: GitHub Copilot
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: githubcopilot
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: developer-assistants
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: integration-delivery
+  title: Integration & Delivery
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '30'
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: source-ci
+  title: Source & CI
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+spec:
+  owner: group:default/platform-team
+  domain: integration-delivery
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: github
+  title: GitHub
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: github
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: source-ci
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: github-runner
+  title: Self-hosted runner
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+    platform.io/logo: githubactions
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: source-ci
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: gitea
+  title: Gitea
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '30'
+    platform.io/logo: gitea
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: source-ci
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: container-registry
+  title: Registry
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+spec:
+  owner: group:default/platform-team
+  domain: integration-delivery
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ghcr
+  title: GHCR
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: github
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: container-registry
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: gitops
+  title: GitOps
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '30'
+spec:
+  owner: group:default/platform-team
+  domain: integration-delivery
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: argocd
+  title: Argo CD
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: argo
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: gitops
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: provisioning
+  title: Provisioning
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '40'
+spec:
+  owner: group:default/platform-team
+  domain: integration-delivery
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: opentofu
+  title: OpenTofu
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: opentofu
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: provisioning
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: crossplane
+  title: Crossplane
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+    platform.io/logo: crossplane
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: provisioning
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: resources
+  title: Resources
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '40'
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: compute
+  title: Compute
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+spec:
+  owner: group:default/platform-team
+  domain: resources
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: k3s
+  title: k3s
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: k3s
+spec:
+  owner: group:default/platform-team
+  type: infrastructure
+  system: compute
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: proxmox
+  title: Proxmox
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+    platform.io/logo: proxmox
+spec:
+  owner: group:default/platform-team
+  type: infrastructure
+  system: compute
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: data-messaging
+  title: Data & messaging
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+spec:
+  owner: group:default/platform-team
+  domain: resources
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: floci
+  title: Floci
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/capabilities: S3 · SQS · DynamoDB
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: data-messaging
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: networking-dns
+  title: Networking & DNS
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '30'
+spec:
+  owner: group:default/platform-team
+  domain: resources
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: traefik
+  title: Traefik
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: traefikproxy
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: networking-dns
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: pi-hole
+  title: Pi-hole
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+    platform.io/logo: pihole
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: networking-dns
+---
+apiVersion: backstage.io/v1alpha1
+kind: Domain
+metadata:
+  name: security
+  title: Security
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '50'
+spec:
+  owner: group:default/platform-team
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: secrets
+  title: Secrets
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+spec:
+  owner: group:default/platform-team
+  domain: security
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: vault
+  title: Vault
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: vault
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: secrets
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: policy
+  title: Policy
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '20'
+spec:
+  owner: group:default/platform-team
+  domain: security
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: kyverno
+  title: Kyverno
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: kyverno
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: policy
+---
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: access
+  title: Access
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '30'
+spec:
+  owner: group:default/platform-team
+  domain: security
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: authelia
+  title: Authelia
+  annotations:
+    platform.io/landscape: 'true'
+    platform.io/landscape-order: '10'
+    platform.io/logo: authelia
+spec:
+  owner: group:default/platform-team
+  type: platform-tool
+  lifecycle: experimental
+  system: access

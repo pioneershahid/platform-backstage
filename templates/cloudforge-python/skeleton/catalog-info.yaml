@@ -1,0 +1,25 @@
+﻿apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: ${{ values.name }}
+  description: ${{ values.description | dump }}
+  annotations:
+    github.com/project-slug: pioneershahid/${{ values.name }}
+    backstage.io/kubernetes-id: ${{ values.name }}
+    backstage.io/kubernetes-namespace: idp-svc-${{ values.name }}
+    argocd/app-name: cloudforge-${{ values.name }}
+    grafana/tag-selector: idp,${{ values.name }}
+  tags: [cloudforge, python, k3s]
+  links:
+    - url: http://${{ values.name }}.${{ values.baseDomain }}
+      title: Service
+    - url: http://${{ values.name }}.${{ values.baseDomain }}/bucket
+      title: Floci bucket health
+    - url: http://argocd.platform.home.arpa/applications/cloudforge-${{ values.name }}
+      title: Argo CD
+    - url: http://grafana.platform.home.arpa/d/idp-${{ values.name }}
+      title: Grafana dashboard
+spec:
+  type: service
+  lifecycle: experimental
+  owner: ${{ values.owner }}

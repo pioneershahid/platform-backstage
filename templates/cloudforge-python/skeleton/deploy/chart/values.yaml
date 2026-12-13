@@ -1,0 +1,38 @@
+﻿nameOverride: ${{ values.name }}
+replicaCount: 1
+image:
+  repository: ghcr.io/pioneershahid/${{ values.name }}
+  tag: reserved
+  reference: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets:
+  - name: ${{ values.imagePullSecret }}
+service:
+  port: 3000
+ingress:
+  enabled: true
+  className: traefik
+  host: ${{ values.name }}.${{ values.baseDomain }}
+  annotations: {}
+preview: false
+platform:
+  owner: ${{ values.owner | parseEntityRef | pick('name') | dump }}
+monitoring:
+  dashboard: true
+  alerts: true
+  serviceMonitor: true
+runtime:
+  vaultPath: ${{ values.vaultPath | dump }}
+  environment:
+    - name: SERVICE_NAME
+      value: ${{ values.name | dump }}
+    - name: FLOCI_ENDPOINT
+      value: ${{ values.flociEndpoint | dump }}
+    - name: FLOCI_BUCKET
+      value: ${{ (values.name + '-bucket') | dump }}
+    - name: OTEL_EXPORTER_OTLP_ENDPOINT
+      value: http://otel-collector-opentelemetry-collector.monitoring.svc:4318
+  secrets:
+    - secretRef:
+        name: ${{ values.flociSecret }}
+        optional: true

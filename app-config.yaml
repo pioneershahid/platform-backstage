@@ -109,6 +109,7 @@ backend:
     # Uncomment the following host directive to bind to specific interfaces
     # host: 127.0.0.1
   csp:
+    img-src: ["'self'", 'data:', 'https://cdn.simpleicons.org']
     connect-src: ["'self'", 'http:', 'https:']
   reading:
     allow:
@@ -195,7 +196,7 @@ catalog:
     entityFilename: catalog-info.yaml
     pullRequestBranchName: backstage-integration
   rules:
-    - allow: [Component, System, API, Resource, Location, Template, Group]
+    - allow: [Component, System, Domain, API, Resource, Location, Template, Group]
   locations:
     - type: file
       target: ../../catalog-info.yaml
@@ -302,3 +303,117 @@ proxmox:
   stateDir: /var/lib/backstage/proxmox   # OpenTofu state per guest; persist this volume!
   tofuBinary: tofu
 
+
+# This inventory controls server-side checks. Endpoints are never taken from catalog metadata.
+platformLandscape:
+  cluster: k3s-lab
+  targets:
+    - entity: component:default/backstage
+      checks:
+        - type: argo
+          label: Backstage application
+          name: backstage
+        - type: pods
+          label: Backstage workload
+          namespace: backstage
+          selector: app.kubernetes.io/name=backstage
+    - entity: component:default/argocd
+      checks:
+        - type: pods
+          label: Argo CD API server
+          namespace: argocd
+          selector: app.kubernetes.io/name=argocd-server
+    - entity: component:default/crossplane
+      checks:
+        - type: pods
+          label: Crossplane controller
+          namespace: crossplane-system
+          selector: app=crossplane
+        - type: argo
+          label: XBucket request application
+          name: platform-api-xbucket-claim
+        - type: crossplane
+          label: Showcase XBucket
+          group: platform.io
+          version: v1alpha1
+          resource: xbuckets
+          name: ${LANDSCAPE_XBUCKET_NAME}
+          conditions: [Ready, Synced]
+        - type: crossplane
+          label: Showcase XQueue
+          group: platform.io
+          version: v1alpha1
+          resource: xqueues
+          name: ${LANDSCAPE_XQUEUE_NAME}
+          conditions: [Ready, Synced]
+        - type: crossplane
+          label: Showcase XDatabase
+          group: platform.io
+          version: v1alpha1
+          resource: xdatabases
+          name: ${LANDSCAPE_XDATABASE_NAME}
+          conditions: [Ready, Synced]
+        - type: crossplane
+          label: Crossplane Provider
+          group: pkg.crossplane.io
+          version: v1
+          resource: providers
+          name: ${LANDSCAPE_CROSSPLANE_PROVIDER_NAME}
+          conditions: [Installed, Healthy]
+    - entity: component:default/kyverno
+      checks:
+        - type: argo
+          label: Kyverno audit policy application
+          name: platform-kyverno-audit
+    - entity: component:default/github-runner
+      checks:
+        - type: runner
+          label: GitHub Actions runner
+          repository: pioneershahid/platform-backstage
+          name: ${LANDSCAPE_RUNNER_NAME}
+          token: ${LANDSCAPE_GITHUB_RUNNER_TOKEN}
+    - entity: component:default/prometheus
+      checks:
+        - type: http
+          label: Prometheus health endpoint
+          url: ${LANDSCAPE_PROMETHEUS_HEALTH_URL}
+    - entity: component:default/grafana
+      checks:
+        - type: http
+          label: Grafana health endpoint
+          url: ${LANDSCAPE_GRAFANA_HEALTH_URL}
+    - entity: component:default/floci
+      checks:
+        - type: http
+          label: Floci health endpoint
+          url: ${LANDSCAPE_FLOCI_HEALTH_URL}
+    - entity: resource:default/proxmox
+      checks:
+        - type: http
+          label: Proxmox reachability endpoint
+          url: ${LANDSCAPE_PROXMOX_HEALTH_URL}
+    - entity: component:default/pi-hole
+      checks:
+        - type: http
+          label: Pi-hole health endpoint
+          url: ${LANDSCAPE_PIHOLE_HEALTH_URL}
+    - entity: component:default/gitea
+      checks:
+        - type: http
+          label: Gitea health endpoint
+          url: ${LANDSCAPE_GITEA_HEALTH_URL}
+    - entity: component:default/vault
+      checks:
+        - type: http
+          label: Vault health endpoint
+          url: ${LANDSCAPE_VAULT_HEALTH_URL}
+    - entity: component:default/authelia
+      checks:
+        - type: http
+          label: Authelia health endpoint
+          url: ${LANDSCAPE_AUTHELIA_HEALTH_URL}
+    - entity: component:default/traefik
+      checks:
+        - type: http
+          label: Traefik health endpoint
+          url: ${LANDSCAPE_TRAEFIK_HEALTH_URL}

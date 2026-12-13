@@ -7,6 +7,7 @@ nav:
       - Status against the original request: status-vs-request.md
   - Request resources:
       - Developer guide: developer-guide.md
+      - CloudForge Python service: cloudforge.md
       - XBucket: request-xbucket.md
       - XQueue: request-xqueue.md
       - XDatabase: request-xdatabase.md
@@ -21,6 +22,7 @@ nav:
       - TechDocs generation and publishing: techdocs-publishing.md
   - Learn how it works:
       - Catalog and plugins: catalog-and-plugins.md
+      - Platform Landscape: platform-landscape.md
       - Argo CD ownership and portal status: argocd-portal-status.md
       - Portal and platform API design: portal-api-design.md
       - Resource lifecycle: resource-lifecycle-update.md

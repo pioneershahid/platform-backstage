@@ -1,0 +1,217 @@
+﻿.landscape {
+  max-width: 1540px;
+  margin: 0 auto;
+  --landscape-border: color-mix(in srgb, currentColor 28%, transparent);
+  --landscape-purple: #6740a2;
+}
+
+.landscape-toolbar,
+.landscape-legend,
+.landscape-workflow ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+}
+
+.landscape-toolbar select,
+.landscape-toolbar button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--landscape-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+.landscape-toolbar select {
+  margin-left: 6px;
+  color-scheme: light dark;
+}
+.landscape-toolbar button {
+  cursor: pointer;
+}
+.landscape-freshness {
+  margin-left: auto;
+  font-size: 0.85rem;
+}
+.landscape-legend {
+  padding: 0;
+  list-style: none;
+  font-size: 0.83rem;
+}
+.landscape-workflow {
+  border: 1px solid var(--landscape-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  margin-top: 16px;
+}
+.landscape-workflow ol {
+  padding-left: 20px;
+  margin: 0 0 10px;
+  column-gap: 32px;
+}
+
+.landscape-grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr);
+  align-items: start;
+}
+.landscape-grid.is-filtered {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+.plane-observability,
+.plane-security {
+  grid-column: 1 / -1;
+}
+.landscape-plane {
+  border: 1px dashed var(--landscape-border);
+  border-radius: 12px;
+  padding: 14px;
+}
+.landscape-plane > h2 {
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+.landscape-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 10px;
+  align-items: start;
+}
+.landscape-group {
+  overflow: hidden;
+  border: 1px solid var(--landscape-border);
+  border-radius: 8px;
+}
+.landscape-group h3 {
+  margin: 0;
+  padding: 8px 10px;
+  color: white;
+  background: var(--landscape-purple);
+  font-size: 0.85rem;
+}
+.landscape-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.landscape-tile {
+  padding: 9px 10px;
+}
+.landscape-tile + .landscape-tile {
+  border-top: 1px solid var(--landscape-border);
+}
+.landscape-tile.is-highlighted {
+  box-shadow: inset 3px 0 #9768e0;
+  background: color-mix(in srgb, #9768e0 13%, transparent);
+}
+.landscape-tool {
+  color: inherit;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.landscape-tool:hover strong,
+.landscape-tool:focus-visible strong {
+  text-decoration: underline;
+}
+.landscape-tool img,
+.landscape-initial {
+  flex: 0 0 24px;
+}
+.landscape-tool img {
+  background: white;
+  border-radius: 4px;
+  padding: 2px;
+  box-sizing: border-box;
+}
+.landscape-tool small {
+  display: block;
+}
+.landscape-initial {
+  display: grid;
+  place-items: center;
+  min-height: 24px;
+  border-radius: 4px;
+  background: var(--landscape-purple);
+  color: white;
+  font-size: 0.66rem;
+}
+.landscape-tile-status {
+  font-size: 0.75rem;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+.landscape-tile-status summary {
+  cursor: pointer;
+}
+.landscape-tile-status ul {
+  padding: 4px 0 0 8px;
+}
+.landscape-tile-status li {
+  margin-top: 4px;
+}
+.landscape-dot {
+  display: inline-block;
+  vertical-align: middle;
+  width: 0.68em;
+  height: 0.68em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+  background: #858991;
+}
+.landscape-dot.healthy {
+  background: #23824c;
+}
+.landscape-dot.degraded {
+  background: #bd750a;
+}
+.landscape-dot.unhealthy {
+  background: #d34650;
+}
+.landscape-dot.unmonitored {
+  background: transparent;
+  outline: 1px solid #858991;
+  outline-offset: -1px;
+}
+
+@media (max-width: 1200px) {
+  .landscape-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .plane-developer-control {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 730px) {
+  .landscape-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .landscape-freshness {
+    margin-left: 0;
+  }
+}
+
+.landscape-cloudforge {
+  margin-top: 16px;
+}
+
+.landscape-cloudforge > ul,
+.landscape-service-links {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.landscape-service-links {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+  font-size: 0.85rem;
+}

@@ -1,0 +1,146 @@
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: cloudforge-python
+  title: CloudForge Python Service
+  description: Create a Python service and a private Floci bucket for a reviewed k3s deployment.
+  tags: [cloudforge, python, gitops, floci]
+spec:
+  owner: group:default/platform-team
+  type: service
+  parameters:
+    - title: Service
+      required: [name, owner, baseDomain, flociEndpoint, imagePullSecret, flociSecret]
+      properties:
+        name:
+          title: Service name prefix
+          type: string
+          maxLength: 7
+          pattern: '^[a-z]([a-z0-9-]*[a-z0-9])?$'
+        description:
+          title: Description
+          type: string
+          default: A CloudForge Python service
+        owner:
+          title: Owner
+          type: string
+          ui:field: OwnerPicker
+          ui:options:
+            catalogFilter:
+              kind: [Group]
+        baseDomain:
+          title: Service base domain
+          type: string
+          default: platform.home.arpa
+          pattern: '^[a-z0-9-]+(?:\.[a-z0-9-]+)+$'
+        flociEndpoint:
+          title: Floci S3 endpoint reachable from k3s
+          default: http://192.168.1.33:4566
+          type: string
+          pattern: '^https?://[a-zA-Z0-9.-]+(:[0-9]+)?/?$'
+        imagePullSecret:
+          title: Namespace Secret for the private GHCR image
+          type: string
+          default: ghcr-pull
+          pattern: '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+        flociSecret:
+          title: Namespace Secret for Floci credentials
+          type: string
+          default: cloudforge-floci
+          pattern: '^[a-z0-9]([a-z0-9.-]*[a-z0-9])?$'
+        vaultPath:
+          title: Vault key for Floci credentials
+          description: Optional. Use a service-specific key accessible from a namespace SecretStore called vault.
+          type: string
+          pattern: '^([a-zA-Z0-9_-]+(/[a-zA-Z0-9_-]+)*)?$'
+  steps:
+    - id: applicationName
+      name: Generate the unique service name
+      action: roadiehq:utils:jsonata
+      input:
+        data:
+          name: ${{ parameters.name }}
+          taskId: ${{ context.task.id }}
+        expression: '{"name": name & "-" & $replace($replace(taskId, /^dry-run-/, ""), "-", "")}'
+    - id: chart
+      name: Copy the shared Helm chart
+      action: fetch:template
+      input:
+        url: ./golden-path-service/skeleton/deploy/chart
+        targetPath: service/deploy/chart
+        values:
+          name: ${{ steps.applicationName.output.result.name }}
+          owner: ${{ parameters.owner }}
+          baseDomain: ${{ parameters.baseDomain }}
+          imagePullSecret: ${{ parameters.imagePullSecret }}
+    - id: service
+      name: Generate the Python service and Helm configuration
+      action: fetch:template
+      input:
+        url: ./cloudforge-python/skeleton
+        targetPath: service
+        replace: true
+        values:
+          name: ${{ steps.applicationName.output.result.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          baseDomain: ${{ parameters.baseDomain }}
+          flociEndpoint: ${{ parameters.flociEndpoint }}
+          flociSecret: ${{ parameters.flociSecret }}
+          imagePullSecret: ${{ parameters.imagePullSecret }}
+          vaultPath: ${{ parameters.vaultPath or '' }}
+    - id: publish
+      name: Create the private service repository
+      action: publish:github
+      input:
+        repoUrl: github.com?owner=pioneershahid&repo=${{ steps.applicationName.output.result.name }}
+        sourcePath: service
+        defaultBranch: main
+        repoVisibility: private
+        description: ${{ parameters.description }}
+    - id: resource
+      name: Generate the Floci bucket request
+      action: fetch:template
+      input:
+        url: ./golden-path-service/gitops/resources
+        targetPath: gitops/resources
+        values:
+          name: ${{ steps.applicationName.output.result.name }}
+          owner: ${{ parameters.owner }}
+          bucket: true
+    - id: registration
+      name: Generate CloudForge service registration
+      action: fetch:template
+      input:
+        url: ./cloudforge-python/gitops
+        targetPath: gitops/cloudforge
+        values:
+          name: ${{ steps.applicationName.output.result.name }}
+    - id: request
+      name: Open the service and bucket registration PR
+      action: publish:github:pull-request
+      input:
+        repoUrl: github.com?owner=pioneershahid&repo=platform-engineering-lab
+        targetBranchName: main
+        branchName: backstage/cloudforge-${{ steps.applicationName.output.result.name }}
+        title: Register CloudForge service ${{ steps.applicationName.output.result.name }}
+        description: Registers the service and requests its Floci bucket. A separate PR promotes the image.
+        sourcePath: gitops
+        targetPath: gitops/idp
+    - id: catalog
+      name: Register the service
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+  output:
+    text:
+      - title: Service and bucket
+        content: ${{ steps.applicationName.output.result.name }} and ${{ steps.applicationName.output.result.name }}-bucket
+    links:
+      - title: Service repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: Registration pull request
+        url: ${{ steps.request.output.remoteUrl }}
+      - title: Open in catalog
+        entityRef: ${{ steps.catalog.output.entityRef }}

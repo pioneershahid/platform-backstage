@@ -31,6 +31,7 @@ import scaffolderPlugin from '@backstage/plugin-scaffolder/alpha';
 import { Navigate } from 'react-router-dom';
 import { navModule } from './modules/nav';
 import { homeModule } from './modules/home';
+import { platformLandscapeModule } from './modules/platformLandscape';
 
 const catalogRedirect = createFrontendModule({
   pluginId: 'app',
@@ -122,5 +123,6 @@ export default createApp({
     crossplaneResourcesPlugin,
     navModule,
     homeModule,
+    platformLandscapeModule,
   ],
 });
